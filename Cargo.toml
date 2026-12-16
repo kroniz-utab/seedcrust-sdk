@@ -1,0 +1,25 @@
+[workspace]
+members = [
+    "crates/crust-mseed",
+    "crates/crust-slink-proto",
+    "crates/seedcrust-seismic",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.2"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/kroniz-utab/seedcrust-sdk"
+rust-version = "1.85"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.dependencies]
+crust-mseed = { version = "0.1.2", path = "crates/crust-mseed" }
+crust-slink-proto = { version = "0.1.2", path = "crates/crust-slink-proto" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"

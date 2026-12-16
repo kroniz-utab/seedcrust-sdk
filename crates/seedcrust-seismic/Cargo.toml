@@ -1,0 +1,18 @@
+[package]
+name = "seedcrust-seismic"
+description = "Facade for SeedCrust seismic waveform tooling: miniSEED codec and SeedLink protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+keywords = ["seismic", "miniseed", "seedlink"]
+categories = ["science"]
+readme = "README.md"
+
+[dependencies]
+crust-mseed = { workspace = true }
+crust-slink-proto = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
