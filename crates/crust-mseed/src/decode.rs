@@ -84,7 +84,7 @@ fn check_len(payload: &[u8], samples: usize, width: usize) -> Result<(), MseedEr
 fn decode_int16(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<i32>, MseedError> {
     check_len(payload, sample_count, 2)?;
     let mut out = Vec::with_capacity(sample_count);
-    for &chunk in payload[..sample_count * 2].as_chunks::<2>().0 {
+    for chunk in arrays::<2>(&payload[..sample_count * 2]) {
         let v = if be {
             i16::from_be_bytes(chunk)
         } else {
@@ -98,7 +98,7 @@ fn decode_int16(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<i32
 fn decode_int32(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<i32>, MseedError> {
     check_len(payload, sample_count, 4)?;
     let mut out = Vec::with_capacity(sample_count);
-    for &chunk in payload[..sample_count * 4].as_chunks::<4>().0 {
+    for chunk in arrays::<4>(&payload[..sample_count * 4]) {
         let v = if be {
             i32::from_be_bytes(chunk)
         } else {
@@ -112,7 +112,7 @@ fn decode_int32(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<i32
 fn decode_float32(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<f32>, MseedError> {
     check_len(payload, sample_count, 4)?;
     let mut out = Vec::with_capacity(sample_count);
-    for &chunk in payload[..sample_count * 4].as_chunks::<4>().0 {
+    for chunk in arrays::<4>(&payload[..sample_count * 4]) {
         let v = if be {
             f32::from_be_bytes(chunk)
         } else {
@@ -126,7 +126,7 @@ fn decode_float32(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<f
 fn decode_float64(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<f64>, MseedError> {
     check_len(payload, sample_count, 8)?;
     let mut out = Vec::with_capacity(sample_count);
-    for &chunk in payload[..sample_count * 8].as_chunks::<8>().0 {
+    for chunk in arrays::<8>(&payload[..sample_count * 8]) {
         let v = if be {
             f64::from_be_bytes(chunk)
         } else {
@@ -135,6 +135,12 @@ fn decode_float64(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<f
         out.push(v);
     }
     Ok(out)
+}
+
+/// Stand-in for `slice::as_chunks`, which needs Rust 1.88.
+fn arrays<const N: usize>(data: &[u8]) -> impl Iterator<Item = [u8; N]> + '_ {
+    data.chunks_exact(N)
+        .filter_map(|c| c.first_chunk().copied())
 }
 
 #[inline]
@@ -215,7 +221,7 @@ pub fn decode_steim1(
                     }
                 }
                 2 => {
-                    for &pair in w.as_chunks::<2>().0 {
+                    for pair in arrays::<2>(w) {
                         let d = if be {
                             i16::from_be_bytes(pair)
                         } else {
@@ -394,7 +400,7 @@ fn decode_geoscope(
 
     match encoding {
         Encoding::Geoscope24 => {
-            for &chunk in payload[..sample_count * 3].as_chunks::<3>().0 {
+            for chunk in arrays::<3>(&payload[..sample_count * 3]) {
                 let raw = if be {
                     u32::from_be_bytes([0, chunk[0], chunk[1], chunk[2]])
                 } else {
@@ -413,7 +419,7 @@ fn decode_geoscope(
             } else {
                 0xF000
             };
-            for &chunk in payload[..sample_count * 2].as_chunks::<2>().0 {
+            for chunk in arrays::<2>(&payload[..sample_count * 2]) {
                 let sint = if be {
                     u16::from_be_bytes(chunk)
                 } else {
@@ -435,7 +441,7 @@ fn decode_geoscope(
 fn decode_cdsn(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<i32>, MseedError> {
     check_len(payload, sample_count, 2)?;
     let mut out = Vec::with_capacity(sample_count);
-    for &chunk in payload[..sample_count * 2].as_chunks::<2>().0 {
+    for chunk in arrays::<2>(&payload[..sample_count * 2]) {
         let sint = if be {
             u16::from_be_bytes(chunk)
         } else {
@@ -460,7 +466,7 @@ fn decode_cdsn(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<i32>
 fn decode_sro(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<i32>, MseedError> {
     check_len(payload, sample_count, 2)?;
     let mut out = Vec::with_capacity(sample_count);
-    for &chunk in payload[..sample_count * 2].as_chunks::<2>().0 {
+    for chunk in arrays::<2>(&payload[..sample_count * 2]) {
         let sint = if be {
             u16::from_be_bytes(chunk)
         } else {
@@ -486,7 +492,7 @@ fn decode_sro(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<i32>,
 fn decode_dwwssn(payload: &[u8], sample_count: usize, be: bool) -> Result<Vec<i32>, MseedError> {
     check_len(payload, sample_count, 2)?;
     let mut out = Vec::with_capacity(sample_count);
-    for &chunk in payload[..sample_count * 2].as_chunks::<2>().0 {
+    for chunk in arrays::<2>(&payload[..sample_count * 2]) {
         let sint = if be {
             u16::from_be_bytes(chunk)
         } else {

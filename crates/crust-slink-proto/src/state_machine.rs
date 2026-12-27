@@ -272,11 +272,10 @@ impl ClientSession {
     pub fn new(handshake: ClientHandshake) -> Self {
         let mut progress = HashMap::new();
         for st in &handshake.streams {
-            if !st.is_wildcard()
-                && let Some(seq) = st.last_seq
-                && seq != SL_UNSET_SEQUENCE
-                && seq != SL_ALL_DATA_SEQUENCE
-            {
+            let resume = st
+                .last_seq
+                .filter(|&seq| seq != SL_UNSET_SEQUENCE && seq != SL_ALL_DATA_SEQUENCE);
+            if let (false, Some(seq)) = (st.is_wildcard(), resume) {
                 progress.insert(
                     st.station_id.clone(),
                     StreamProgress {

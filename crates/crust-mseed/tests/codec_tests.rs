@@ -499,3 +499,130 @@ fn btime_fsec_range_is_validated() {
         );
     }
 }
+
+#[test]
+fn fixed_width_decoding_in_both_byte_orders() {
+    fn check(enc: Encoding, be: &[u8], width: usize, expected: DecodedSamples) {
+        let le: Vec<u8> = be
+            .chunks(width)
+            .flat_map(|c| c.iter().rev().copied())
+            .collect();
+        let n = expected.len();
+        assert_eq!(
+            decode_data(be, enc, n, Endian::Big).unwrap(),
+            expected,
+            "{enc:?} BE"
+        );
+        assert_eq!(
+            decode_data(&le, enc, n, Endian::Little).unwrap(),
+            expected,
+            "{enc:?} LE"
+        );
+    }
+    use DecodedSamples::{F32, F64, I32};
+    check(
+        Encoding::Int16,
+        &[0x01, 0x02, 0xFF, 0xFE],
+        2,
+        I32(vec![258, -2]),
+    );
+    check(
+        Encoding::Int32,
+        &[0, 0, 1, 2, 0xFF, 0xFF, 0xFF, 0xFE],
+        4,
+        I32(vec![258, -2]),
+    );
+    check(
+        Encoding::Float32,
+        &[0x3F, 0xC0, 0, 0, 0xC0, 0, 0, 0],
+        4,
+        F32(vec![1.5, -2.0]),
+    );
+    check(
+        Encoding::Float64,
+        &[0x3F, 0xF8, 0, 0, 0, 0, 0, 0],
+        8,
+        F64(vec![1.5]),
+    );
+    check(Encoding::Geoscope163, &[0x08, 0x02], 2, F32(vec![2.0]));
+    check(Encoding::Cdsn, &[0x60, 0x00], 2, I32(vec![4]));
+    check(Encoding::Sro, &[0xA0, 0x01], 2, I32(vec![1]));
+    check(Encoding::Dwwssn, &[0xFE, 0xBF], 2, I32(vec![-321]));
+
+    // Steim-1 frame whose only difference word holds two 16-bit values (0, 5).
+    for endian in [Endian::Big, Endian::Little] {
+        let word = |v: u32| match endian {
+            Endian::Big => v.to_be_bytes(),
+            Endian::Little => v.to_le_bytes(),
+        };
+        let pair = match endian {
+            Endian::Big => [0, 0, 0, 5],
+            Endian::Little => [0, 0, 5, 0],
+        };
+        let mut frame = [0u8; 64];
+        frame[0..4].copy_from_slice(&word(0x02 << 24));
+        frame[4..8].copy_from_slice(&word(10));
+        frame[12..16].copy_from_slice(&pair);
+        assert_eq!(
+            decode_data(&frame, Encoding::Steim1, 2, endian).unwrap(),
+            I32(vec![10, 15])
+        );
+    }
+}
+
+#[test]
+fn repacking_swaps_sample_bytes_and_crc32c_matches_check_value() {
+    // Standard CRC-32C check value; 9 bytes covers the 8-byte loop and the tail.
+    assert_eq!(crc32c(b"123456789", 0), 0xE306_9283);
+
+    let sid = SourceId::parse("FDSN:XX_TEST_00_B_H_Z").unwrap();
+    let t0 = NsTime::parse_str("2025-01-01T00:00:00Z").unwrap();
+    let ints = [258i32, -2];
+    let cases: [(Encoding, SampleSlice<'_>, usize, &[u8]); 4] = [
+        (
+            Encoding::Int16,
+            SampleSlice::I32(&ints),
+            2,
+            &[0x01, 0x02, 0xFF, 0xFE],
+        ),
+        (
+            Encoding::Int32,
+            SampleSlice::I32(&ints),
+            4,
+            &[0, 0, 1, 2, 0xFF, 0xFF, 0xFF, 0xFE],
+        ),
+        (
+            Encoding::Float32,
+            SampleSlice::F32(&[1.5]),
+            4,
+            &[0x3F, 0xC0, 0, 0],
+        ),
+        (
+            Encoding::Float64,
+            SampleSlice::F64(&[1.5]),
+            8,
+            &[0x3F, 0xF8, 0, 0, 0, 0, 0, 0],
+        ),
+    ];
+    for (encoding, samples, width, be) in cases {
+        let le: Vec<u8> = be
+            .chunks(width)
+            .flat_map(|c| c.iter().rev().copied())
+            .collect();
+        let mut opts = PackOptions::new(sid.clone(), t0, 100.0);
+        opts.encoding = encoding;
+        let (v3, _) = pack_v3(&opts, samples).unwrap();
+        let v2 = repack_to_v2(&v3[0], 512).unwrap();
+        assert_eq!(
+            &parse_record(&v2).unwrap().payload[..be.len()],
+            be,
+            "{encoding:?}"
+        );
+        let back = repack_to_v3(&v2).unwrap();
+        assert_eq!(
+            &parse_record(&back).unwrap().payload[..le.len()],
+            le,
+            "{encoding:?}"
+        );
+    }
+}

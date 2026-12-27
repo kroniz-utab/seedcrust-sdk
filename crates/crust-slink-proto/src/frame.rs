@@ -257,13 +257,11 @@ pub fn extract_v3_info_xml(payload: &[u8]) -> Result<&[u8], ProtoError> {
             "SLINFO payload shorter than 56 bytes".into(),
         ));
     }
-    if let Ok(hdr) = parse_header(payload)
-        && hdr.sample_count > 0
-        && hdr.data_offset + usize::try_from(hdr.sample_count).unwrap_or(usize::MAX)
-            <= payload.len()
-    {
-        let end = hdr.data_offset + hdr.sample_count as usize;
-        return Ok(&payload[hdr.data_offset..end]);
+    if let Ok(hdr) = parse_header(payload) {
+        let len = usize::try_from(hdr.sample_count).unwrap_or(usize::MAX);
+        if len > 0 && hdr.data_offset + len <= payload.len() {
+            return Ok(&payload[hdr.data_offset..hdr.data_offset + len]);
+        }
     }
     // Fallback for pseudo-records with numsamples == 0 (e.g. libslink slmock):
     let raw = &payload[56..];
