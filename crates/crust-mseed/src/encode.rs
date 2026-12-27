@@ -909,24 +909,14 @@ pub fn repack_to_v3(input: &[u8]) -> Result<Vec<u8>, MseedError> {
 fn swap_sample_words(src: &[u8], dst: &mut [u8], encoding: Encoding) -> Result<(), MseedError> {
     match encoding {
         Encoding::Int16 => {
-            for (s, d) in src
-                .as_chunks::<2>()
-                .0
-                .iter()
-                .zip(dst.as_chunks_mut::<2>().0.iter_mut())
-            {
+            for (s, d) in src.chunks_exact(2).zip(dst.chunks_exact_mut(2)) {
                 d[0] = s[1];
                 d[1] = s[0];
             }
             Ok(())
         }
         Encoding::Int32 | Encoding::Float32 => {
-            for (s, d) in src
-                .as_chunks::<4>()
-                .0
-                .iter()
-                .zip(dst.as_chunks_mut::<4>().0.iter_mut())
-            {
+            for (s, d) in src.chunks_exact(4).zip(dst.chunks_exact_mut(4)) {
                 d[0] = s[3];
                 d[1] = s[2];
                 d[2] = s[1];
@@ -935,12 +925,7 @@ fn swap_sample_words(src: &[u8], dst: &mut [u8], encoding: Encoding) -> Result<(
             Ok(())
         }
         Encoding::Float64 => {
-            for (s, d) in src
-                .as_chunks::<8>()
-                .0
-                .iter()
-                .zip(dst.as_chunks_mut::<8>().0.iter_mut())
-            {
+            for (s, d) in src.chunks_exact(8).zip(dst.chunks_exact_mut(8)) {
                 for i in 0..8 {
                     d[i] = s[7 - i];
                 }

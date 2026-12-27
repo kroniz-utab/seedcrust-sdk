@@ -808,7 +808,7 @@ pub(crate) fn trim_payload(raw: &[u8], encoding: Encoding, sample_count: u32) ->
         }
         Encoding::Steim1 | Encoding::Steim2 => {
             let mut len = raw.len();
-            if len.is_multiple_of(64) {
+            if len % 64 == 0 {
                 while len > 64 && raw[len - 64..len].iter().all(|&b| b == 0) {
                     len -= 64;
                 }

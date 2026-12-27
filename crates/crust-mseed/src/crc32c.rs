@@ -44,7 +44,8 @@ pub fn crc32c(data: &[u8], previous: u32) -> u32 {
     }
 
     let mut crc = !previous;
-    let (chunks, remainder) = data.as_chunks::<8>();
+    let chunks = data.chunks_exact(8);
+    let remainder = chunks.remainder();
     for chunk in chunks {
         let c1 = u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]) ^ crc;
         let c2 = u32::from_le_bytes([chunk[4], chunk[5], chunk[6], chunk[7]]);
