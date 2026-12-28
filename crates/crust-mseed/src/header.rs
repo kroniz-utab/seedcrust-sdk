@@ -1,3 +1,6 @@
+// Modified from EarthScope libmseed (unpack.c, parseutils.c): adapted to Rust by SeedCrust Contributors.
+// Copyright (c) 2024-2025 Chad Trabant, EarthScope Data Services. Apache-2.0; see LICENSE and NOTICE.
+
 use std::fmt;
 
 use crate::crc32c::crc32c;
