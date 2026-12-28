@@ -15,6 +15,11 @@ No public API changes.
 - Added: the package contains `LICENSE` and `NOTICE`, with the attribution for EarthScope libslink that earlier versions lacked.
 - Changed: requires `crust-mseed` 0.1.4.
 
+### seedcrust-seismic 0.1.4
+
+- Added: the package contains `LICENSE` and `NOTICE`, which earlier versions lacked.
+- Changed: requires `crust-mseed` 0.1.4 and `crust-slink-proto` 0.1.5.
+
 ## 2026-12-27
 
 No public API or behaviour changes in any of the three crates.
