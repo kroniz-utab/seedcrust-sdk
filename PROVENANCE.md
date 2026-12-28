@@ -9,7 +9,7 @@ Relationship is one of: **own work**, **adapted** (includes copied or translated
 | `crust-mseed`: `decode.rs`, `encode.rs`, `header.rs`, `source_id.rs`, `time.rs` | EarthScope libmseed 3.1.11 | Apache-2.0 | adapted (parts) | Attributed |
 | `crust-mseed/src/crc32c.rs` | libmseed 3.1.11 `crc32c.c`, from Amazon aws-checksums | Apache-2.0 | adapted | Attributed |
 | `crust-mseed/src/time.rs`: `gmtime64` | libmseed 3.1.11 `gmtime64.c`, from the y2038 project | MIT | adapted (translated) | Attributed |
-| `crust-mseed/src/time.rs`: leap-day calculation | EarthScope libmseed 3.1.11 `genutils.c` | Apache-2.0 | adapted | Independent rewrite planned before the first release |
+| `crust-mseed/src/time.rs`: leap-day calculation | EarthScope libmseed 3.1.11 `genutils.c` | Apache-2.0 | adapted | Independent rewrite planned before the next release |
 | `crust-slink-proto/src/utils.rs` | EarthScope libslink 4.4.0 `genutils.c` | Apache-2.0 | adapted | Attributed |
 | `crust-slink-proto/src/frame.rs`: record length detection | libslink 4.4.0 `slutils.c` | Apache-2.0 | adapted (parts) | Attributed |
 | `crust-slink-proto/src/state_machine.rs`: client negotiation | libslink 4.4.0 `network.c` | Apache-2.0 | adapted (parts) | Attributed |

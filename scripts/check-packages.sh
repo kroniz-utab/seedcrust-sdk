@@ -6,9 +6,11 @@ cd "$(dirname "$0")/.."
 
 # https://www.apache.org/licenses/LICENSE-2.0.txt
 echo "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE" | sha256sum -c --quiet
-for text in "Permission is hereby granted" "THE SOFTWARE IS PROVIDED" "Michael G Schwern" "Amazon.com" "Chad Trabant" "EarthScope libslink"; do
+for text in "Permission is hereby granted" "THE SOFTWARE IS PROVIDED" "Michael G Schwern" "Amazon.com" "Chad Trabant"; do
   grep -q "$text" NOTICE || { echo "NOTICE lost: $text" >&2; exit 1; }
 done
+# libmseed names the same holder, so look inside the libslink section only.
+sed -n '/^4\. libslink/,$p' NOTICE | grep -q "Copyright .*Chad Trabant" || { echo "NOTICE lost: libslink copyright" >&2; exit 1; }
 
 for manifest in crates/*/Cargo.toml; do
   name=$(basename "$(dirname "$manifest")")
