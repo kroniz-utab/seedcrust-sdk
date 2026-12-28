@@ -1,7 +1,7 @@
 [package]
 name = "crust-mseed"
 description = "Pure-Rust, zero-unsafe miniSEED v2/v3 codec, canonical SourceId, and leap-second-aware NsTime"
-version.workspace = true
+version = "0.1.4"
 edition.workspace = true
 license = "Apache-2.0 AND MIT"
 repository.workspace = true

@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "crust-mseed"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -13,7 +13,7 @@ dependencies = [
 
 [[package]]
 name = "crust-slink-proto"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "crust-mseed",
  "serde",
