@@ -1,7 +1,8 @@
 //! Pure-Rust, `#![forbid(unsafe_code)]`, zero-`tokio` miniSEED v2/v3 codec,
 //! canonical FDSN [`SourceId`], and leap-second-aware [`NsTime`].
 //!
-//! Clean-room translation of EarthScope `libmseed 3.1.11` algorithms (Apache-2.0).
+//! Parts are adapted and translated from EarthScope `libmseed 3.1.11` (Apache-2.0), including
+//! third-party CRC-32C (Apache-2.0) and `gmtime64` (MIT) code. See `NOTICE`.
 
 #![forbid(unsafe_code)]
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]

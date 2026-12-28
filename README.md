@@ -30,4 +30,5 @@ cargo test --workspace
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache-2.0. See [LICENSE](LICENSE). `crust-mseed` includes material adapted from
+libmseed and MIT-licensed y2038 code; see [NOTICE](NOTICE).
