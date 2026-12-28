@@ -1,3 +1,6 @@
+// Modified from EarthScope libslink 4.4.0 (network.c): adapted to Rust by SeedCrust Contributors.
+// Copyright (C) 2025 Chad Trabant, EarthScope Data Services. Apache-2.0; see LICENSE and NOTICE.
+
 use std::collections::HashMap;
 
 use crust_mseed::{SourceId, parse_header, repack_to_v2_records};

@@ -1,3 +1,6 @@
+// Modified from EarthScope libslink 4.4.0 (tests/test_globmatch.c, tests/test_genutils.c): adapted to Rust by SeedCrust Contributors.
+// Copyright (C) 2024-2025 Chad Trabant, EarthScope Data Services. Apache-2.0; see LICENSE and NOTICE.
+
 use crust_mseed::{
     Encoding, NsTime, PackOptions, SampleSlice, SourceId, pack_v2, pack_v3, parse_header,
 };

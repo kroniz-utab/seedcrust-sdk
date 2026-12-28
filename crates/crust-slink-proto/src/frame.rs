@@ -1,3 +1,6 @@
+// Modified from EarthScope libslink 4.4.0 (slutils.c): adapted to Rust by SeedCrust Contributors.
+// Copyright (C) 2025 Chad Trabant, EarthScope Data Services. Apache-2.0; see LICENSE and NOTICE.
+
 use crust_mseed::{Encoding, detect_record_len, parse_header};
 
 use crate::error::ProtoError;

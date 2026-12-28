@@ -1,3 +1,6 @@
+// Follows libslink 4.4.0 globmatch.c, released by its authors into the public domain.
+// Credited as a courtesy; see NOTICE.
+
 //! Byte-level glob matcher matching EarthScope `libslink` `sl_globmatch()` (`globmatch.c`).
 
 /// Match `string` against `pattern` using SeedLink glob semantics:
