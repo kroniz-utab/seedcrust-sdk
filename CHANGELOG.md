@@ -1,10 +1,19 @@
 # Changelog
 
-## Unreleased
+## 2026-12-28
 
-### crust-mseed
+No public API changes.
 
+### crust-mseed 0.1.4
+
+- Added: the package contains `LICENSE` and `NOTICE`, with the attributions for libmseed, y2038 (MIT) and Amazon aws-checksums that earlier versions lacked. The licence expression is now `Apache-2.0 AND MIT`.
+- Fixed: the documentation no longer calls the crate a clean-room translation.
 - Changed: the conversion from day of year to epoch time is a new implementation. Results of the public API are the same.
+
+### crust-slink-proto 0.1.5
+
+- Added: the package contains `LICENSE` and `NOTICE`, with the attribution for EarthScope libslink that earlier versions lacked.
+- Changed: requires `crust-mseed` 0.1.4.
 
 ## 2026-12-27
 
