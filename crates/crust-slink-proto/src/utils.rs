@@ -1,3 +1,6 @@
+// Modified from EarthScope libslink 4.4.0 (genutils.c): adapted to Rust by SeedCrust Contributors.
+// Copyright (C) 2024-2025 Chad Trabant, EarthScope Data Services. Apache-2.0; see LICENSE and NOTICE.
+
 use crate::error::ProtoError;
 
 /// Sentinel indicating an unset sequence number (matching `SL_UNSETSEQUENCE`).
