@@ -825,19 +825,22 @@ fn time_to_nstime_unchecked(
     sec: u8,
     nsec: u32,
 ) -> Result<NsTime, MseedError> {
-    let shortyear = year - 1900;
-    let a4 = (shortyear >> 2) + 475 - i32::from((shortyear & 3) == 0);
-    let a100 = a4 / 25 - i32::from(a4 % 25 < 0);
-    let a400 = a100 >> 2;
-    let intervening_leap_days = (a4 - 492) - (a100 - 19) + (a400 - 4);
-    let days = 365 * (shortyear - 70) + intervening_leap_days + (yday - 1);
-    let secs = 60i64 * (60i64 * (24i64 * i64::from(days) + i64::from(hour)) + i64::from(min))
-        + i64::from(sec);
-    let ns = secs
-        .checked_mul(NSTMODULUS)
-        .and_then(|v| v.checked_add(i64::from(nsec)))
-        .ok_or_else(|| MseedError::InvalidTime("timestamp overflows i64 nanoseconds".into()))?;
-    Ok(NsTime(ns))
+    // Leap years from year 1 up to, not including, `y` (proleptic Gregorian; negative before 1).
+    fn leap_years_before(y: i64) -> i64 {
+        let y = y - 1;
+        y.div_euclid(4) - y.div_euclid(100) + y.div_euclid(400)
+    }
+
+    let year = i64::from(year);
+    let days = 365 * (year - 1970) + leap_years_before(year) - leap_years_before(1970)
+        + i64::from(yday)
+        - 1;
+    let secs = days * 86_400 + i64::from(hour) * 3_600 + i64::from(min) * 60 + i64::from(sec);
+    // i128: `secs * 1e9` alone can overflow i64 although adding `nsec` brings it back in range.
+    let ns = i128::from(secs) * i128::from(NSTMODULUS) + i128::from(nsec);
+    i64::try_from(ns)
+        .map(NsTime)
+        .map_err(|_| MseedError::InvalidTime("timestamp overflows i64 nanoseconds".into()))
 }
 
 fn split_epoch_ns(nstime: i64) -> (i64, u32) {
@@ -1058,4 +1061,99 @@ fn parse_int<T: FromStr>(val: Option<&str>, label: &str) -> Result<T, MseedError
     }
     s.parse::<T>()
         .map_err(|_| MseedError::InvalidTime(format!("invalid {label}: {s:?}")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const DAY_NS: i128 = 86_400 * NSTMODULUS as i128;
+
+    fn naive_days_in_year(year: i32) -> i64 {
+        if year % 400 == 0 {
+            366
+        } else if year % 100 == 0 {
+            365
+        } else if year % 4 == 0 {
+            366
+        } else {
+            365
+        }
+    }
+
+    fn at(year: i32, yday: i32) -> Result<NsTime, MseedError> {
+        time_to_nstime_unchecked(year, yday, 0, 0, 0, 0)
+    }
+
+    fn assert_day(year: i32, yday: i64, days_since_epoch: i64) {
+        let expected = i128::from(days_since_epoch) * DAY_NS;
+        // 1677 and 2262 are only partly representable.
+        match i64::try_from(expected) {
+            Ok(ns) => assert_eq!(
+                at(year, yday as i32).ok(),
+                Some(NsTime(ns)),
+                "{year}-{yday}"
+            ),
+            Err(_) => assert!(at(year, yday as i32).is_err(), "{year}-{yday}"),
+        }
+    }
+
+    #[test]
+    fn first_and_last_day_of_every_year_match_naive_count() {
+        let mut jan1: i64 = 0;
+        for year in 1970..=2261 {
+            let len = naive_days_in_year(year);
+            assert_day(year, 1, jan1);
+            assert_day(year, len, jan1 + len - 1);
+            jan1 += len;
+        }
+        let mut jan1: i64 = 0;
+        for year in (1678..1970).rev() {
+            let len = naive_days_in_year(year);
+            jan1 -= len;
+            assert_day(year, 1, jan1);
+            assert_day(year, len, jan1 + len - 1);
+        }
+    }
+
+    #[test]
+    fn time_of_day_is_added() {
+        let ns = time_to_nstime_unchecked(1970, 2, 3, 4, 5, 6).ok();
+        assert_eq!(ns, Some(NsTime(97_445 * NSTMODULUS + 6)));
+        let before = time_to_nstime_unchecked(1969, 365, 23, 59, 59, 999_999_999).ok();
+        assert_eq!(before, Some(NsTime(-1)));
+    }
+
+    #[test]
+    fn leap_second_counts_into_next_minute() {
+        // 2016-12-31T23:59:60 is 2017-01-01T00:00:00.
+        let leap = time_to_nstime_unchecked(2016, 366, 23, 59, 60, 0).ok();
+        assert!(leap.is_some());
+        assert_eq!(leap, at(2017, 1).ok());
+    }
+
+    #[test]
+    fn exact_limits_of_i64_nanoseconds() {
+        // i64::MAX is 2262-04-11T23:47:16.854775807Z, i64::MIN is 1677-09-21T00:12:43.145224192Z.
+        let max = |nsec| time_to_nstime_unchecked(2262, 101, 23, 47, 16, nsec);
+        assert_eq!(max(854_775_807).ok(), Some(NsTime(i64::MAX)));
+        assert!(max(854_775_808).is_err());
+        let min = |nsec| time_to_nstime_unchecked(1677, 264, 0, 12, 43, nsec);
+        assert_eq!(min(145_224_192).ok(), Some(NsTime(i64::MIN)));
+        assert!(min(145_224_191).is_err());
+    }
+
+    #[test]
+    fn any_i32_year_out_of_range_is_an_error() {
+        for year in [i32::MIN, -1, 0, 1600, 2400, i32::MAX] {
+            assert!(
+                matches!(
+                    at(year, 1),
+                    Err(MseedError::InvalidTime(ref m))
+                        if m == "timestamp overflows i64 nanoseconds"
+                ),
+                "{year}"
+            );
+        }
+    }
 }

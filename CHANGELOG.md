@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### crust-mseed
+
+- Changed: the conversion from day of year to epoch time is a new implementation. Results of the public API are the same.
+
 ## 2026-12-27
 
 No public API or behaviour changes in any of the three crates.
