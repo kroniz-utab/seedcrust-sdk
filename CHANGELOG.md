@@ -4,7 +4,7 @@
 
 ### crust-mseed
 
-- Changed: the conversion from day of year to epoch time is a new implementation. Results are the same, and dates at the very edge of the `i64` range are now exact instead of refused.
+- Changed: the conversion from day of year to epoch time is a new implementation. Results of the public API are the same.
 
 ## 2026-12-27
 
