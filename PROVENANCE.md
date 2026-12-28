@@ -17,5 +17,5 @@ Relationship is one of: **own work**, **adapted** (includes copied or translated
 | `crust-slink-proto/src/glob.rs` | libslink 4.4.0 `globmatch.c` | public domain | adapted (translated) | Credited |
 | `crust-slink-proto/src`: `command.rs`, `types.rs` | SeedLink protocol specification | n/a | interface facts only | No adaptation recorded |
 | `crust-slink-proto/tests/proto_tests.rs` | libslink 4.4.0 `tests/test_globmatch.c`, `test_genutils.c` | Apache-2.0 | adapted (test values) | Attributed |
-| `crust-mseed/tests/codec_tests.rs` | this project | Apache-2.0 | own work | Origin of sample values not verified |
+| `crust-mseed/tests/codec_tests.rs` | this project | Apache-2.0 | own work | Samples are generated; the CRC-32C value is the standard check value; one stream name also occurs in SeisComP tests |
 | `seedcrust-seismic` | this project | Apache-2.0 | own work | Re-exports only |
